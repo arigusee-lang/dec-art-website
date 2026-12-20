@@ -18,7 +18,7 @@ function controls() {
   el('publish').disabled = locked || dirty || !current;
   el('publish-note').textContent = dirty
     ? 'Спочатку збережіть чернетку'
-    : cloud ? 'Публікація всіх збережених чернеток на тестовий сайт' : 'Публікація на локальний тестовий сайт';
+    : cloud ? 'Публікація всіх збережених чернеток' : 'Попередній перегляд у Firebase';
   el('preview').disabled = locked || !current;
   el('discard').hidden = !dirty;
   el('discard').disabled = locked;
@@ -175,7 +175,7 @@ el('save').onclick = () => submit(true);
 el('publish').onclick = async () => {
   if (busy || uploads || dirty || !current) return;
   const prompt = cloud
-    ? 'Опублікувати всі збережені чернетки лише на тестовий сайт? Зміни буде передано до GitHub, після чого Cloudflare Pages розпочне збірку.'
+    ? 'Опублікувати всі збережені чернетки на ' + location.hostname + '? Зміни буде передано до GitHub, після чого Cloudflare Pages розпочне збірку.'
     : 'Опублікувати збережені зміни на локальний тестовий сайт Firebase?';
   if (!confirm(prompt)) return;
   busy = true;

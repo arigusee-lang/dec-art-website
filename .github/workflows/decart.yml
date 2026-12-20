@@ -1,11 +1,11 @@
-name: DecArt test site
+name: DecArt
 on:
   push:
     branches: [cms-test]
 permissions:
   contents: read
 concurrency:
-  group: decart-test
+  group: decart
   cancel-in-progress: true
 jobs:
   publish:
@@ -22,10 +22,10 @@ jobs:
       - run: npm ci
       - run: npm run test:cms
       - run: npm run test:cloud
-      - name: Deploy test site
+      - name: Deploy DecArt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.DECART_PAGES_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: b47e888e7fecf5a835ab02953ff923b0
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Set DECART_PAGES_TOKEN to enable Pages deployment"; exit 1; }
-          npx --no-install wrangler pages deploy pages-dist --project-name decart-cms-test --branch cms-test --commit-hash "$GITHUB_SHA"
+          npx --no-install wrangler pages deploy pages-dist --project-name decart --branch cms-test --commit-hash "$GITHUB_SHA"

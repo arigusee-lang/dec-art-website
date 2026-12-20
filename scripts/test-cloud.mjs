@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 
 const bundle = readFileSync('pages-dist/_worker.js');
 const {default:worker} = await import('data:text/javascript;base64,'+bundle.toString('base64'));
-const origin = 'https://decart-cms-test.pages.dev';
+const origin = 'https://decart-hwj.pages.dev';
 const CMS_PASSWORD = 'temporary-test-only';
 const authorization = 'Basic '+Buffer.from('admin:'+CMS_PASSWORD).toString('base64');
 const env = {CMS_PASSWORD, GITHUB_TOKEN:'test',DRAFTS:{

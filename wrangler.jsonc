@@ -1,5 +1,5 @@
 {
-  "name": "decart-cms-test",
+  "name": "decart",
   "pages_build_output_dir": "./pages-dist",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
