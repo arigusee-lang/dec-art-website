@@ -1,0 +1,185 @@
+.editor-shell {
+  position: relative;
+  --editor-ink: #233e36;
+  --editor-border: #dce3df;
+  --editor-muted: #52665e;
+  --editor-accent: #b48954;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--editor-border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--editor-ink);
+  font: 400 0.875rem/1.45 system-ui, sans-serif;
+}
+
+.editor-shell [hidden] {
+  display: none !important;
+}
+
+.editor-toolbar,
+.editor-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.editor-toolbar {
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--editor-border);
+  background: #f7f9f8;
+}
+
+.editor-tools + .editor-tools {
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--editor-border);
+}
+
+.editor-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0.3rem;
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--editor-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.editor-button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.editor-button:not(:disabled):hover {
+  border-color: var(--editor-accent);
+  background: #faf6f0;
+}
+
+.editor-button[aria-pressed='true'] {
+  border-color: var(--editor-ink);
+  background: var(--editor-ink);
+  color: #fff;
+}
+
+.editor-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.editor-toggle {
+  margin-inline-start: auto;
+  padding-inline: 0.55rem;
+  font-weight: 600;
+}
+
+.editor-visual,
+.editor-source {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 16rem;
+  padding: 1rem;
+  border: 0;
+  background: #fff;
+  color: var(--editor-ink);
+  overflow-wrap: anywhere;
+}
+
+.editor-visual {
+  /* Match the site's 1024px layout minus 339px sidebar and 2 × 10px padding. */
+  max-width: calc(665px + 2rem);
+  margin: 0 auto;
+  overflow: auto;
+  font: 14px Verdana, sans-serif;
+  line-height: 1.55;
+}
+
+.editor-visual img {
+  box-sizing: content-box;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-drag: none;
+}
+
+.picture-frame {
+  position: absolute;
+  z-index: 3;
+  outline: 2px solid #19745d;
+  pointer-events: none;
+}
+.picture-fields {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: #233e36;
+  color: white;
+  font-size: 12px;
+  box-shadow: 0 3px 12px #112e2626;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.picture-fields input {
+  width: 58px;
+  padding: 4px;
+  background: white;
+  color: #233e36;
+  border: none;
+  border-radius: 4px;
+}
+.picture-fields button {display: grid; place-items: center; padding: 5px; border-radius: 4px;}
+.picture-fields button:hover {background: #ffffff33;}
+.picture-fields [aria-pressed=true] {background: #d7b688; color: #233e36;}
+.picture-fields [aria-pressed=false] svg path {transform: translate(3px,-2px);}
+.picture-grip {
+  position: absolute;
+  bottom: -7px;
+  right: -7px;
+  width: 15px;
+  height: 15px;
+  background: #19745d;
+  border: 2px solid white;
+  border-radius: 3px;
+  cursor: nwse-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+.picture-ghost, .picture-marker {position:fixed; z-index:10; pointer-events:none;}
+.picture-ghost {top:0;left:0;max-width:115px;max-height:90px;opacity:.75;border-radius:4px;}
+.picture-marker {width:3px;background:#19745d;box-shadow:0 0 0 1px white;}
+
+.editor-visual a {
+  text-decoration: underline;
+}
+
+.editor-source {
+  resize: vertical;
+  font: 400 0.875rem/1.5 ui-monospace, Consolas, monospace;
+}
+
+.editor-button:focus-visible,
+.editor-visual:focus-visible,
+.editor-source:focus-visible {
+  outline: 2px solid var(--editor-accent);
+  outline-offset: -2px;
+}
+
+.editor-status:not(:empty) {
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--editor-border);
+  color: var(--editor-muted);
+  overflow-wrap: anywhere;
+}

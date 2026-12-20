@@ -1,0 +1,9 @@
+{
+  "name": "decart-cms-test",
+  "pages_build_output_dir": "./pages-dist",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "kv_namespaces": [
+    { "binding": "DRAFTS", "id": "b4953210be6e46018245c587a61981bd" }
+  ]
+}

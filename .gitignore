@@ -1,10 +1,16 @@
 # Firebase
+.cms.local.json
+.wrangler/
+.dev.vars*
+.env*
+pages-dist/
 .firebase/
 firebase-debug.log
 firebase-debug.*.log
 
 # Node modules
 node_modules/
+dist/
 
 # OS files
 .DS_Store

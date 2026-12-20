@@ -1,0 +1,22 @@
+{
+  "name": "dec-art",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:pages": "npm run check && node scripts/pages.mjs",
+    "test:cloud": "npm run build:pages && node --test scripts/test-github.mjs scripts/test-cloud.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node scripts/check.mjs",
+    "check:baseline": "node scripts/build.mjs && node scripts/check.mjs --baseline",
+    "test:cms": "node scripts/test-cms.mjs",
+    "admin": "node scripts/build.mjs && node scripts/preview.mjs --admin",
+    "preview": "node scripts/build.mjs && node scripts/preview.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.176.0"
+  }
+}

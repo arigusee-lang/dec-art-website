@@ -1,0 +1,46 @@
+                .popup2 {
+                    position: relative;
+                    bottom: 0;
+                    margin-left: 0px;
+                    width: 235px;
+                    z-index: 1000;
+                    float: right;
+                    text-align: right;
+                    bottom: 20px;
+                    font-size: 12px;
+                }
+
+                .items {
+                    z-index: 1000;
+                    display: none;
+                    position: absolute;
+                    list-style: none;
+                    bottom: 0px;
+                    text-align: left;
+                    color: #fff;
+                    background: #845A9D;
+                    margin-bottom: 14px;
+                    padding-left: 1px;
+                }
+
+                .items li {
+                    padding: 0 2px 0 0px;
+                    width: auto !important;
+                }
+
+                .popup2:hover ul {
+                    display: block;
+                }
+
+                .popup2 a:hover ul {
+                    display: block;
+                }
+
+                .popup2:hover .items li:hover {
+                    background: #290A36;
+                    text-decoration: none;
+                }
+
+                .popup2 a {
+                    text-decoration: none;
+                }

@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+:root{--ink:#233e36;--muted:#65766f;--border:#dce3df;--paper:#f6f7f4;color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,sans-serif}
+body,h1,p{margin:0}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+button{border:none;background:none;cursor:pointer;padding:0}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #b48954;outline-offset:2px}
+body>header{display:flex;align-items:center;background:var(--ink);color:#fff;padding:0 3vw;height:76px;gap:4vw}
+.brand,.visit,nav,.actions,.actions button,.heading,.notice,.search,#tabs,dialog>div{display:flex;align-items:center}
+.brand{font:32px Georgia,serif;letter-spacing:-1px;gap:10px}
+nav{height:100%;gap:30px}
+nav button{height:100%;border-block:3px solid transparent;color:#d4dfd9;font-weight:550}
+nav button[aria-pressed=true],nav button:hover{border-bottom-color:#d7b688;color:white}
+.visit{margin-left:auto;color:#f1e7d8;text-decoration:none;font-size:14px}
+#workspace{display:grid;grid-template-columns:clamp(246px,23vw,324px) minmax(0,1fr);max-width:1800px;margin:auto}
+aside{background:white;border-right:1px solid var(--border);padding:26px 18px;position:sticky;top:0;max-height:100vh;min-height:calc(100vh - 76px);overflow:auto}
+.search,.fields input{border:1px solid var(--border);padding:10px 12px;border-radius:9px;gap:8px}
+.search{color:var(--muted);margin:0 5px}
+.search input{border:0;outline:none;width:100%;min-width:0}
+.search:focus-within{border-color:var(--ink)}
+small{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.55px}
+#list small{margin:23px 12px 7px}
+#list button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:6px;border-radius:8px;padding:10px 12px;font-size:14px}
+#list button:hover,#tabs button:hover{background:#f3f5f2}
+#list button[aria-pressed=true]{background:#e5eee8;color:#183d31;font-weight:650}
+#list span,#photoCount{font-size:12px;background:#eef2ee;border-radius:12px;padding:1px 8px;color:#51665d}
+main{padding:32px clamp(20px,4vw,70px) 60px;min-width:0}
+.heading,.notice,dialog>div{justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:500 clamp(29px,3vw,40px)/1.2 Georgia,serif;letter-spacing:-.7px;margin-top:5px}
+.actions{gap:10px;flex-wrap:wrap}
+.actions button,dialog button{gap:8px;background:white;border:1px solid var(--border);padding:10px 16px;border-radius:9px;font-weight:600;font-size:14px}
+#save{background:var(--ink);border-color:var(--ink);color:white}
+#publish{background:#f1dbb5;border-color:#d7b688;color:#392d1c}
+.notice{color:var(--muted);font-size:13px;margin:12px 0 24px}
+#discard{color:#8f4426;text-decoration:underline}
+.error{color:#a33620}
+#tabs:not(:empty){border-bottom:1px solid var(--border);margin-bottom:20px;gap:18px}
+#tabs button{border-bottom:2px solid transparent;padding:8px 4px 12px}
+#tabs button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.fields{display:grid;gap:20px;padding:24px;background:white;border:1px solid var(--border);border-radius:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.fields label{font-weight:600;font-size:14px}
+.fields input{display:block;width:100%;margin-top:6px;font-weight:400}
+.fields p{grid-column:1/-1;color:var(--muted);font-size:14px}
+dialog{padding:0;border:none;width:96vw;height:94vh;border-radius:12px;overflow:hidden;color:inherit}
+dialog::backdrop{background:#112e26a6}
+dialog>div{padding:0 20px;height:62px}
+iframe{width:100%;height:calc(100% - 62px);border:0}
+@media(max-width:850px){
+body>header{height:auto;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+nav{order:3;width:100%;gap:18px;height:48px;font-size:14px}
+#workspace{display:block}
+aside{min-height:0;max-height:200px;position:static;padding:12px;border-bottom:1px solid var(--border)}
+#list{display:flex;overflow:auto;gap:6px;margin-top:6px}
+#list small{display:none}
+#list button{width:auto;flex-shrink:0;white-space:nowrap}
+main{padding:20px 14px}
+.actions button{padding:9px 13px}
+}

@@ -1,0 +1,35 @@
+{
+  "type": "ad-classic",
+  "images": [
+    {
+      "href": "../../img/gallery/big/1587500041.jpg",
+      "title": "Металеві ланцюги",
+      "src": "../../img/gallery/small/1587500041.jpg",
+      "alt": "Металеві ланцюги"
+    },
+    {
+      "href": "../../img/gallery/big/1587500088.jpg",
+      "title": "Металеві ніті",
+      "src": "../../img/gallery/small/1587500088.jpg",
+      "alt": "Металеві ніті"
+    },
+    {
+      "href": "../../img/gallery/big/1587498907.jpg",
+      "title": "Металеві ланцюжки",
+      "src": "../../img/gallery/small/1587498907.jpg",
+      "alt": "Металеві ланцюжки"
+    },
+    {
+      "href": "../../img/gallery/big/1587498914.jpg",
+      "title": "Металеві ніті",
+      "src": "../../img/gallery/small/1587498914.jpg",
+      "alt": "Металеві ніті"
+    },
+    {
+      "href": "../../img/gallery/big/1587498889.jpg",
+      "title": "Металеві ніті",
+      "src": "../../img/gallery/small/1587498889.jpg",
+      "alt": "Металеві ніті"
+    }
+  ]
+}
