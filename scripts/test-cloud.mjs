@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 const bundle = readFileSync('pages-dist/_worker.js');
 const {default:worker} = await import('data:text/javascript;base64,'+bundle.toString('base64'));
 const {actionState} = await import('data:text/javascript;base64,'+readFileSync('admin/actions.js').toString('base64'));
+const {alignPicture} = await import('data:text/javascript;base64,'+readFileSync('admin/images.js').toString('base64'));
 const origin = 'https://decart-hwj.pages.dev';
 const CMS_PASSWORD = 'temporary-test-only';
 const authorization = 'Basic '+Buffer.from('admin:'+CMS_PASSWORD).toString('base64');
@@ -47,6 +48,23 @@ test('action buttons follow actual edit and draft states',()=>{
   assert.deepEqual(actionState({...clean,drafts:['settings']}),{preview:false,save:false,publish:true});
   assert.deepEqual(actionState({...clean,drafts:['glavnaya'],deploying:true}),{preview:true,save:false,publish:false});
   assert.deepEqual(actionState({...clean,drafts:['glavnaya'],locked:true}),{preview:false,save:false,publish:false});
+});
+test('image alignment preserves dimensions, borders and a surrounding link',()=>{
+  const picture={style:{width:'308px',border:'2px solid black',float:'right'},width:308,height:221,removeAttribute(name){assert.equal(name,'align')}};
+  const link={style:{},href:'/photo.jpg',removeAttribute(name){assert.equal(name,'align')}};
+  for(const [alignment,left,right] of [['left','0px','auto'],['center','auto','auto'],['right','auto','0px']]){
+    alignPicture(picture,picture,alignment);
+    assert.equal(picture.style.display,'block');
+    assert.equal(picture.style.float,'none');
+    assert.deepEqual([picture.style.marginLeft,picture.style.marginRight],[left,right]);
+    alignPicture(picture,link,alignment);
+    assert.deepEqual([link.style.marginLeft,link.style.marginRight],[left,right]);
+    assert.equal(link.style.width,'fit-content');
+    assert.equal(link.href,'/photo.jpg');
+    assert.equal(picture.style.width,'308px');
+    assert.equal(picture.style.border,'2px solid black');
+    assert.deepEqual([picture.width,picture.height],[308,221]);
+  }
 });
 test('unchanged stored draft does not enable publication',async()=>{
   assert.deepEqual((await api('config')).drafts,[]);

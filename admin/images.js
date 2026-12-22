@@ -1,3 +1,21 @@
+// Each aligned photo occupies its own line. Keep its link and existing dimensions.
+export function alignPicture(image, node, alignment) {
+  if (!['left','center','right'].includes(alignment)) return;
+  for (const element of new Set([image,node])) {
+    element.removeAttribute('align');
+    element.style.display = 'block';
+    element.style.float = 'none';
+    element.style.marginLeft = '0px';
+    element.style.marginRight = '0px';
+  }
+  if (node !== image) {
+    node.style.width = 'fit-content';
+    node.style.maxWidth = '100%';
+  }
+  node.style.marginLeft = alignment === 'left' ? '0px' : 'auto';
+  node.style.marginRight = alignment === 'right' ? '0px' : 'auto';
+}
+
 // Selection chrome lives outside contenteditable so it never enters the saved HTML.
 export function imageTools(shell, visual, changed) {
   const frame = document.createElement('div');
@@ -24,6 +42,36 @@ export function imageTools(shell, visual, changed) {
   const bar = frame.firstElementChild;
   const [width, height] = bar.querySelectorAll('input');
   const [lock, remove] = bar.querySelectorAll('button');
+  lock.classList.add('picture-lock');
+  const alignments = [
+    ['left','Ліворуч','M3 4v16M7 7h12v10H7z'],
+    ['center','По центру','M12 3v3m0 12v3M5 7h14v10H5z'],
+    ['right','Праворуч','M21 4v16M5 7h12v10H5z']
+  ];
+  const alignmentGroup = document.createElement('span');
+  alignmentGroup.className = 'picture-alignments';
+  alignmentGroup.setAttribute('role','group');
+  alignmentGroup.setAttribute('aria-label','Вирівнювання фото');
+  const alignmentButtons = alignments.map(([alignment,label,path]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.align = alignment;
+    button.title = 'Вирівняти ' + label.toLowerCase();
+    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-pressed','false');
+    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' + path + '"/></svg>';
+    button.onpointerdown = e => e.preventDefault();
+    button.onclick = () => {
+      if (!image) return;
+      alignPicture(image,unit(image),alignment);
+      updateAlignment();
+      position();
+      changed();
+    };
+    alignmentGroup.append(button);
+    return button;
+  });
+  bar.insertBefore(alignmentGroup,remove);
   const grip = frame.lastElementChild;
   const marker = document.createElement('div');
   marker.className = 'picture-marker';
@@ -42,7 +90,22 @@ export function imageTools(shell, visual, changed) {
     const x = box.left - parent.left - shell.clientLeft;
     const y = box.top - parent.top - shell.clientTop;
     Object.assign(frame.style, {left:x+'px', top:y+'px', width:box.width+'px', height:box.height+'px'});
-    bar.style.left = Math.max(0, Math.min(x, shell.clientWidth - bar.offsetWidth - 4)) - x + 'px';
+    bar.style.maxWidth = Math.max(0,shell.clientWidth - 8) + 'px';
+    bar.style.left = Math.max(4, Math.min(x, shell.clientWidth - bar.offsetWidth - 4)) - x + 'px';
+    const toolbarBottom = shell.querySelector('.editor-toolbar')?.getBoundingClientRect().bottom ?? 0;
+    // Keep controls clear of the pinned editor toolbar and reachable near the top.
+    const top = Math.max(0,toolbarBottom);
+    bar.style.visibility = box.bottom > top && box.top < window.innerHeight ? 'visible' : 'hidden';
+    const above = box.top - bar.offsetHeight - 5;
+    const barTop = above >= top ? above : Math.max(top+5,Math.min(box.top+5,box.bottom-bar.offsetHeight-5));
+    bar.style.top = (barTop-box.top)+'px';
+    bar.style.bottom = 'auto';
+  }
+  function updateAlignment() {
+    const style = unit(image).style;
+    const left = style.marginLeft === 'auto', right = style.marginRight === 'auto';
+    const active = style.display !== 'block' ? null : left ? right ? 'center' : 'right' : right ? 'left' : null;
+    for (const button of alignmentButtons) button.setAttribute('aria-pressed',String(button.dataset.align === active));
   }
   function clear() {
     if (image) observer.unobserve(image);
@@ -63,6 +126,7 @@ export function imageTools(shell, visual, changed) {
     document.getSelection().removeAllRanges();
     frame.hidden = false;
     dimensions();
+    updateAlignment();
     observer.observe(img);
     position();
   }
@@ -117,6 +181,7 @@ export function imageTools(shell, visual, changed) {
   });
   visual.addEventListener('beforeinput', clear);
   visual.addEventListener('scroll', position);
+  window.addEventListener('scroll', position, {passive:true});
   visual.addEventListener('load', position, true);
   visual.addEventListener('dragstart', e => {
     if (e.target.closest('img') || drag) e.preventDefault();
@@ -215,6 +280,7 @@ export function imageTools(shell, visual, changed) {
   return {clear, destroy() {
     clear();
     observer.disconnect();
+    window.removeEventListener('scroll', position);
     document.removeEventListener('pointerdown', outside, true);
   }};
 }
