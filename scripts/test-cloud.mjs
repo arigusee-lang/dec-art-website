@@ -91,8 +91,9 @@ test('stages JPEGs privately and publishes one revision to cms-test',async t=>{
   assert.equal((await api('read/glavnaya')).revision,saved.revision);
   assert.equal((await call('/admin/api/save/glavnaya',draft)).status,409);
   const sha=process.env.CF_PAGES_COMMIT_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  let published=false;
+  let published=false, networkError=false;
   t.mock.method(globalThis,'fetch',async(url,{method,body})=>{
+    if(networkError) throw new TypeError('Network unavailable');
     if(url.endsWith('/git/ref/heads/cms-test')) return Response.json({object:{sha:published?'b'.repeat(40):sha}});
     if(url.endsWith('/git/commits/'+sha)) return Response.json({tree:{sha}});
     if(url.endsWith('/git/trees')) {
@@ -105,6 +106,12 @@ test('stages JPEGs privately and publishes one revision to cms-test',async t=>{
     }
     return Response.json({sha:'b'.repeat(40)});
   });
+  networkError=true;
+  const unavailable=await api('config');
+  assert.deepEqual(unavailable.drafts,['glavnaya']);
+  assert.equal(unavailable.canPublish,false);
+  assert.ok(unavailable.publishError);
+  networkError=false;
   const config=await api('config');
   assert.deepEqual(config.drafts,['glavnaya']);
   assert.equal(config.canPublish,true);

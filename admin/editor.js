@@ -19,6 +19,10 @@ const icons = {
   heading: '<path d="M4 5v14m9-14v14M4 12h9m4-1a2 2 0 1 1 3 2l-3 3h4"/>',
   bullets: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
   numbered: '<path d="M10 6h10m-10 6h10m-10 6h10M4 4l1-1v5m-2 4a1.5 1.5 0 1 1 2.5 1.2L3 16h3"/>',
+  alignLeft: '<path d="M4 5h16M4 10h10M4 15h16M4 20h10"/>',
+  alignCenter: '<path d="M4 5h16M7 10h10M4 15h16M7 20h10"/>',
+  alignRight: '<path d="M4 5h16M10 10h10M4 15h16M10 20h10"/>',
+  alignJustify: '<path d="M4 5h16M4 10h16M4 15h16M4 20h16"/>',
   link: '<path d="m10 13 4-4M8 16l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m5 0 1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(0 -1)"/>',
   photo: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 4-4 3 3 5-6 6 7"/>',
   undo: '<path d="m8 6-5 5 5 5m-5-5h11a5 5 0 0 1 5 5v2"/>',
@@ -311,6 +315,33 @@ export function mountEditor(root, html, onChange) {
     toolbarButton('bullets', 'Маркований список', () => runCommand('insertUnorderedList')),
     toolbarButton('numbered', 'Нумерований список', () => runCommand('insertOrderedList')),
   ]);
+  const alignButtons = [
+    ['alignLeft', 'Вирівняти текст ліворуч', 'justifyLeft'],
+    ['alignCenter', 'Вирівняти текст по центру', 'justifyCenter'],
+    ['alignRight', 'Вирівняти текст праворуч', 'justifyRight'],
+    ['alignJustify', 'Вирівняти текст за шириною', 'justifyFull'],
+  ].map(([icon,label,command]) => {
+    const button = toolbarButton(icon,label,() => {
+      runCommand(command);
+      updateTextAlignment();
+    });
+    button.dataset.command = command;
+    button.setAttribute('aria-pressed','false');
+    return button;
+  });
+  const alignment = createGroup(alignButtons);
+  alignment.setAttribute('role','group');
+  alignment.setAttribute('aria-label','Вирівнювання тексту');
+  function updateTextAlignment() {
+    const selection = document.getSelection();
+    const inText = !showingSource && selection?.rangeCount &&
+      visual.contains(selection.getRangeAt(0).commonAncestorContainer);
+    for (const button of alignButtons) {
+      button.disabled = !inText;
+      button.setAttribute('aria-pressed',String(!!inText && document.queryCommandState(button.dataset.command)));
+    }
+  }
+  document.addEventListener('selectionchange',updateTextAlignment);
 
   const photo = toolbarButton('photo', 'Вставити фото', () => {
     photoRange = selectedRange();
@@ -332,10 +363,11 @@ export function mountEditor(root, html, onChange) {
     showingSource = !showingSource;
     source.hidden = !showingSource;
     visual.hidden = showingSource;
-    for (const group of [formatting, insertion, history]) group.hidden = showingSource;
+    for (const group of [formatting, alignment, insertion, history]) group.hidden = showingSource;
     toggle.setAttribute('aria-pressed', String(showingSource));
     status.textContent = '';
     (showingSource ? source : visual).focus();
+    updateTextAlignment();
   }, 'HTML');
   toggle.classList.add('editor-toggle');
   toggle.setAttribute('aria-pressed', 'false');
@@ -430,6 +462,10 @@ export function mountEditor(root, html, onChange) {
   renderVisual();
   shell.append(toolbar, visual, source, status, fileInput);
   root.replaceChildren(shell);
+  updateTextAlignment();
 
-  return { getHTML: () => currentHTML, destroy: pictures.destroy };
+  return { getHTML: () => currentHTML, destroy() {
+    document.removeEventListener('selectionchange',updateTextAlignment);
+    pictures.destroy();
+  }};
 }

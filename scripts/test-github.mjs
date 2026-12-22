@@ -17,7 +17,7 @@ function client(t, exchanges) {
     const { method = 'GET', path, body, accept = 'application/vnd.github+json', response, status = 200 } = exchange;
     assert.equal(url, 'https://api.github.com/repos/arigusee-lang/dec-art-website' + path);
     assert.equal(options.method, method);
-    assert.equal(options.redirect, 'error');
+    assert.equal(options.redirect, 'manual');
     assert.equal(options.headers.Authorization, `Bearer ${token}`);
     assert.equal(options.headers['User-Agent'], 'DecArt CMS');
     assert.equal(options.headers.Accept, accept);
@@ -112,4 +112,9 @@ for (const status of [409, 422]) {
 test('omits API response details from errors', async t => {
   const api = client(t, [{ path: ref, status: 401, response: { message: token } }]);
   await assert.rejects(api.head(branch), { status: 401, message: 'GitHub GET failed (HTTP 401)' });
+});
+
+test('rejects redirects without following them with credentials', async t => {
+  const api = client(t, [{ path: ref, status: 302 }]);
+  await assert.rejects(api.head(branch), { status: 302 });
 });

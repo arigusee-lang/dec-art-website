@@ -29,9 +29,16 @@ export function github(token) {
       'X-GitHub-Api-Version': '2022-11-28',
     };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
-    const response = await fetch(repository + path, {
-      method, headers, body: JSON.stringify(body), redirect: 'error',
-    });
+    // Older Workers compatibility dates reject redirect:"error" before fetching.
+    // Manual mode plus the non-2xx check below also forbids following redirects.
+    let response;
+    try {
+      response = await fetch(repository + path, {
+        method, headers, body: JSON.stringify(body), redirect: 'manual',
+      });
+    } catch {
+      throw failure(502, 'GitHub request failed');
+    }
     if (missing && response.status === 404) return null;
     if (!response.ok) throw failure(response.status, `GitHub ${method} failed (HTTP ${response.status})`);
     return response;

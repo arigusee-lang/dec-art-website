@@ -86,9 +86,16 @@ async function api(request,env,url) {
     const drafts = pending.map(([key]) => key.slice(6));
     const conflict = pending.some(([key,draft]) => draft.base !== content(key.slice(6)).revision);
     // A previous publication or another commit may still be deploying.
-    const deploying = drafts.length > 0 && !!env.GITHUB_TOKEN &&
-      await github(env.GITHUB_TOKEN).head(branch) !== sha;
-    return json({cloud:true,drafts,deploying,canPublish:!!env.GITHUB_TOKEN && !conflict && !deploying});
+    let deploying = false, publishError = '';
+    if (drafts.length && env.GITHUB_TOKEN) {
+      try {
+        deploying = await github(env.GITHUB_TOKEN).head(branch) !== sha;
+      } catch {
+        // Draft storage is independent of GitHub. Do not report a saved draft as failed.
+        publishError = 'Не вдалося перевірити GitHub. Оновіть сторінку, щоб повторити спробу.';
+      }
+    }
+    return json({cloud:true,drafts,deploying,publishError,canPublish:!!env.GITHUB_TOKEN && !conflict && !deploying && !publishError});
   }
   if (get && route === 'pages') {
     const drafts = await store.get(keys,'json');

@@ -9,6 +9,7 @@ const primary = ['glavnaya', 'nashi_uslugi', 'fotogalereya', 'send'];
 let pages = [], mode = 'pages', slug, current, editor, images;
 let dirty = false, busy = false, uploads = 0, tab = 'text', cloud = false;
 let drafts = [], deploying = false, canPublish = false, baseline;
+let publishError = '';
 
 async function refreshPublication() {
   canPublish = false;
@@ -17,6 +18,7 @@ async function refreshPublication() {
   drafts = config.drafts || [];
   deploying = !!config.deploying;
   canPublish = !!config.canPublish;
+  publishError = config.publishError || '';
 }
 function draftData() {
   return mode === 'settings'
@@ -35,7 +37,7 @@ function controls() {
   el('publish-note').textContent = deploying
     ? 'Сайт оновлюється. Перезавантажте сторінку після завершення.'
     : dirty ? 'Спочатку збережіть чернетку'
-    : drafts.length ? (canPublish ? 'Чернеток до публікації: ' + drafts.length : 'Публікація тимчасово недоступна')
+    : drafts.length ? (canPublish ? 'Чернеток до публікації: ' + drafts.length : publishError || 'Публікація тимчасово недоступна')
     : '';
   el('discard').hidden = !dirty;
   el('discard').disabled = locked;
