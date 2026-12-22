@@ -1,12 +1,28 @@
 import { request } from './upload.js';
 import { mountGallery } from './gallery.js';
 import { mountEditor } from './editor.js';
+import { actionState } from './actions.js';
 
 const el = id => document.getElementById(id);
 const modes = [...document.querySelectorAll('nav button')];
 const primary = ['glavnaya', 'nashi_uslugi', 'fotogalereya', 'send'];
 let pages = [], mode = 'pages', slug, current, editor, images;
 let dirty = false, busy = false, uploads = 0, tab = 'text', cloud = false;
+let drafts = [], deploying = false, canPublish = false, baseline;
+
+async function refreshPublication() {
+  canPublish = false;
+  const config = await request('config');
+  cloud = config.cloud === true;
+  drafts = config.drafts || [];
+  deploying = !!config.deploying;
+  canPublish = !!config.canPublish;
+}
+function draftData() {
+  return mode === 'settings'
+    ? {settings:current.settings, slides: images.map(item => item.src.replace(/^\//,''))}
+    : {text:editor?.getHTML() ?? current.text, images};
+}
 
 function status(message, error = false) {
   el('status').textContent = message;
@@ -14,19 +30,20 @@ function status(message, error = false) {
 }
 function controls() {
   const locked = busy || uploads > 0;
-  el('save').disabled = locked || !dirty;
-  el('publish').disabled = locked || dirty || !current;
-  el('publish-note').textContent = dirty
-    ? 'Спочатку збережіть чернетку'
-    : cloud ? 'Публікація всіх збережених чернеток' : 'Попередній перегляд у Firebase';
-  el('preview').disabled = locked || !current;
+  const actions = actionState({locked,current,dirty,drafts,slug,deploying,canPublish});
+  for (const [id, enabled] of Object.entries(actions)) el(id).disabled = !enabled;
+  el('publish-note').textContent = deploying
+    ? 'Сайт оновлюється. Перезавантажте сторінку після завершення.'
+    : dirty ? 'Спочатку збережіть чернетку'
+    : drafts.length ? (canPublish ? 'Чернеток до публікації: ' + drafts.length : 'Публікація тимчасово недоступна')
+    : '';
   el('discard').hidden = !dirty;
   el('discard').disabled = locked;
   el('body').inert = el('gallery').inert = busy;
 }
 function changed() {
-  dirty = true;
-  status('Є незбережені зміни');
+  dirty = JSON.stringify(draftData()) !== baseline;
+  status(dirty ? 'Є незбережені зміни' : drafts.includes(slug) ? 'Чернетку збережено' : 'Немає змін');
   controls();
   const count = el('photoCount');
   if (count) count.textContent = images.length;
@@ -142,24 +159,26 @@ async function openPage(next, section, reset = false) {
     dirty = false;
     document.querySelector('.visit').href = '/';
     mount();
+    baseline = JSON.stringify(draftData());
+    await refreshPublication();
     status('Сторінку завантажено');
     window.scrollTo(0,0);
   } catch (e) { status(e.message, true); }
   finally { busy = false; controls(); }
 }
 async function submit(save) {
-  if (busy || uploads || !current || (save && !dirty)) return;
+  if (el(save ? 'save' : 'preview').disabled) return;
   busy = true;
   controls();
   try {
-    const data = mode === 'settings'
-      ? {settings:current.settings, slides: images.map(item => item.src.replace(/^\//,''))}
-      : {text:editor?.getHTML() ?? current.text, images};
+    const data = draftData();
     const result = await request((save ? 'save/' : 'preview/') + slug, {...data,revision:current.revision});
     if (save) {
       current.revision = result.revision;
       if (current.gallery) pages.find(p => p.slug === slug).count = images.length;
       dirty = false;
+      baseline = JSON.stringify(draftData());
+      await refreshPublication();
       navigation();
       status(cloud ? 'Чернетку збережено' : 'Зміни збережено');
     } else {
@@ -173,7 +192,7 @@ async function submit(save) {
 el('filter').oninput = navigation;
 el('save').onclick = () => submit(true);
 el('publish').onclick = async () => {
-  if (busy || uploads || dirty || !current) return;
+  if (el('publish').disabled) return;
   const prompt = cloud
     ? 'Опублікувати всі збережені чернетки на ' + location.hostname + '? Зміни буде передано до GitHub, після чого Cloudflare Pages розпочне збірку.'
     : 'Опублікувати збережені зміни на локальний тестовий сайт Firebase?';
@@ -184,9 +203,12 @@ el('publish').onclick = async () => {
   try {
     const result = await request('publish', {target:cloud ? 'cloudflare' : 'cms-preview'});
     if (cloud) {
+      deploying = true;
+      canPublish = false;
       status('Зміни передано до GitHub. Збірка Cloudflare Pages очікується.' +
         (result.commit ? ' Коміт: ' + result.commit.slice(0, 7) : ''));
     } else {
+      await refreshPublication();
       status('Тестовий сайт опубліковано. ');
       if (result.url) {
         const link = document.createElement('a');
@@ -225,8 +247,6 @@ window.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {e.preventDefault();submit(true);}
 });
 try {
-  const config = await request('config');
-  cloud = config.cloud === true;
   pages = await request('pages');
   pages = pages.filter(p => p.slug !== 'menyu').sort((a,b) =>
     (primary.includes(a.slug) ? primary.indexOf(a.slug) : 5) - (primary.includes(b.slug) ? primary.indexOf(b.slug) : 5) ||

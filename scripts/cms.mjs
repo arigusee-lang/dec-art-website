@@ -6,6 +6,7 @@ import { names, find, getSettings, getPage, prepare, decode } from './model.mjs'
 import { publishPreview } from './publish.mjs';
 
 let publishing = false;
+const savedDrafts = new Set();
 const pending = new Map();
 
 export function stagedImage(path) {
@@ -99,7 +100,7 @@ export async function api(req, res, path) {
   try {
     const [, , action, slug] = path.split('/');
     if (req.method === 'GET') {
-      if (action === 'config') return reply(200, {cloud:false});
+      if (action === 'config') return reply(200, {cloud:false,drafts:[...savedDrafts],deploying:publishing,canPublish:!publishing});
       if (action === 'pages') return reply(200, routes.map(({ slug, path }) => ({
         slug, path, name: names[slug], count: getPage(slug).gallery?.images.length ?? 0,
       })));
@@ -113,12 +114,18 @@ export async function api(req, res, path) {
       }
       if (path === 'admin/api/publish' && data?.target === 'cms-preview') {
         publishing = true;
-        try { return reply(200, await publishPreview()); }
+        try {
+          const result = await publishPreview();
+          savedDrafts.clear();
+          return reply(200, result);
+        }
         finally { publishing = false; }
       }
       if (action === 'upload') return reply(200, upload(data));
       if (['save', 'preview'].includes(action) && (find(slug) || slug === 'settings')) {
-        return reply(200, update(slug, data, action === 'save'));
+        const result = update(slug, data, action === 'save');
+        if (action === 'save' && result.revision !== data.revision) savedDrafts.add(slug);
+        return reply(200, result);
       }
     }
     reply(403, { error: 'Доступ заборонено' });

@@ -14,6 +14,10 @@ const staged = /^(?:img\/gallery\/(?:big|small)|files\/WowSlider\/Images)\/cms-[
 const keys = [...routes.map(r => r.slug),'settings'].map(slug => 'draft:'+slug);
 const content = (slug,files) => slug === 'settings' ? getSettings(files) : getPage(slug,files);
 const expiry = {expirationTtl:30*86400};
+function unpublished(drafts) {
+  return [...drafts].filter(([key,draft]) => draft &&
+    content(key.slice(6),draft.files).revision !== content(key.slice(6)).revision);
+}
 
 async function upload(store,data) {
   const name = 'cms-'+crypto.randomUUID()+'.jpg';
@@ -42,11 +46,9 @@ function media(files) {
 async function publish(env,drafts) {
   if (!env.GITHUB_TOKEN) return error('Не налаштовано доступ до GitHub.',503);
   const files = new Map();
-  for (const [key, draft] of drafts) {
-    if (!draft) continue;
+  for (const [key, draft] of unpublished(drafts)) {
     const slug = key.slice(6);
     const base = content(slug);
-    if (content(slug,draft.files).revision === base.revision) continue;
     if (base.revision !== draft.base) return error('Сторінка змінилася у GitHub: '+slug,409);
     for (const entry of Object.entries(draft.files)) files.set(...entry);
   }
@@ -79,7 +81,15 @@ async function api(request,env,url) {
     try { data = await request.json(); } catch { return error('Невірний запит.'); }
     if (route === 'upload') return upload(store,data);
   }
-  if (get && route === 'config') return json({cloud:true});
+  if (get && route === 'config') {
+    const pending = unpublished(await store.get(keys,'json'));
+    const drafts = pending.map(([key]) => key.slice(6));
+    const conflict = pending.some(([key,draft]) => draft.base !== content(key.slice(6)).revision);
+    // A previous publication or another commit may still be deploying.
+    const deploying = drafts.length > 0 && !!env.GITHUB_TOKEN &&
+      await github(env.GITHUB_TOKEN).head(branch) !== sha;
+    return json({cloud:true,drafts,deploying,canPublish:!!env.GITHUB_TOKEN && !conflict && !deploying});
+  }
   if (get && route === 'pages') {
     const drafts = await store.get(keys,'json');
     return json(routes.map(({slug,path})=>({slug,path,name:names[slug],

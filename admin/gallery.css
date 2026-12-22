@@ -1,8 +1,8 @@
 .gallery-editor {
-  --gallery-ink: #233e36;
-  --gallery-accent: #b48954;
-  --gallery-border: #dce3df;
-  --gallery-muted: #52665e;
+  --gallery-ink: var(--ink, #350d44);
+  --gallery-accent: var(--focus, #845a9d);
+  --gallery-border: var(--border, #e0d7e4);
+  --gallery-muted: var(--muted, #695d70);
   color: var(--gallery-ink);
   font: 400 0.875rem/1.45 system-ui, sans-serif;
 }
@@ -84,7 +84,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 6px;
-  background: #f1f4f2;
+  background: var(--paper, #f8f5f9);
   object-fit: cover;
 }
 
@@ -142,12 +142,15 @@
 
 .gallery-action:not(:disabled):hover {
   border-color: var(--gallery-accent);
-  background: #faf6f0;
+  background: #f3ebf6;
 }
 
 .gallery-action:disabled {
-  opacity: 0.4;
-  cursor: default;
+  background: #eeebef;
+  border-color: #d9d3dc;
+  color: #746d78;
+  opacity: 1;
+  cursor: not-allowed;
 }
 
 .gallery-add {
@@ -161,7 +164,7 @@
 }
 
 .gallery-add:not(:disabled):hover {
-  background: #315449;
+  background: #542366;
 }
 
 .gallery-remove {
@@ -169,7 +172,7 @@
 }
 
 .gallery-remove:not(:disabled):hover {
-  color: #a13332;
+  color: var(--danger, #a33620);
 }
 
 .gallery-fields {

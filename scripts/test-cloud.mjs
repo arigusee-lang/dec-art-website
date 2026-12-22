@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 
 const bundle = readFileSync('pages-dist/_worker.js');
 const {default:worker} = await import('data:text/javascript;base64,'+bundle.toString('base64'));
+const {actionState} = await import('data:text/javascript;base64,'+readFileSync('admin/actions.js').toString('base64'));
 const origin = 'https://decart-hwj.pages.dev';
 const CMS_PASSWORD = 'temporary-test-only';
 const authorization = 'Basic '+Buffer.from('admin:'+CMS_PASSWORD).toString('base64');
@@ -38,6 +39,21 @@ test('requires a login, rejects foreign saves and serves admin modules',async()=
   assert.equal((await call('/admin/api/save/glavnaya',{}, {origin:'https://example.org'})).status,403);
   assert.equal((await call('/admin/api/publish',{target:'live'})).status,403);
 });
+test('action buttons follow actual edit and draft states',()=>{
+  const clean={locked:false,current:{},dirty:false,drafts:[],slug:'glavnaya',deploying:false,canPublish:true};
+  assert.deepEqual(actionState(clean),{preview:false,save:false,publish:false});
+  assert.deepEqual(actionState({...clean,dirty:true}),{preview:true,save:true,publish:false});
+  assert.deepEqual(actionState({...clean,drafts:['glavnaya']}),{preview:true,save:false,publish:true});
+  assert.deepEqual(actionState({...clean,drafts:['settings']}),{preview:false,save:false,publish:true});
+  assert.deepEqual(actionState({...clean,drafts:['glavnaya'],deploying:true}),{preview:true,save:false,publish:false});
+  assert.deepEqual(actionState({...clean,drafts:['glavnaya'],locked:true}),{preview:false,save:false,publish:false});
+});
+test('unchanged stored draft does not enable publication',async()=>{
+  assert.deepEqual((await api('config')).drafts,[]);
+  const page=await api('read/glavnaya');
+  await api('save/glavnaya',{...page,images:page.gallery?.images});
+  assert.deepEqual((await api('config')).drafts,[]);
+});
 test('all cloud previews match the local build',async()=>{
   for(const {slug,path} of await api('pages')){
     const page=await api('read/'+slug);
@@ -59,7 +75,7 @@ test('stages JPEGs privately and publishes one revision to cms-test',async t=>{
   const sha=process.env.CF_PAGES_COMMIT_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   let published=false;
   t.mock.method(globalThis,'fetch',async(url,{method,body})=>{
-    if(url.endsWith('/git/ref/heads/cms-test')) return Response.json({object:{sha}});
+    if(url.endsWith('/git/ref/heads/cms-test')) return Response.json({object:{sha:published?'b'.repeat(40):sha}});
     if(url.endsWith('/git/commits/'+sha)) return Response.json({tree:{sha}});
     if(url.endsWith('/git/trees')) {
       const paths=JSON.parse(body).tree.map(x=>x.path);
@@ -71,6 +87,12 @@ test('stages JPEGs privately and publishes one revision to cms-test',async t=>{
     }
     return Response.json({sha:'b'.repeat(40)});
   });
+  const config=await api('config');
+  assert.deepEqual(config.drafts,['glavnaya']);
+  assert.equal(config.canPublish,true);
   await api('publish',{target:'cloudflare'});
   assert.ok(published);
+  const deploying=await api('config');
+  assert.equal(deploying.deploying,true);
+  assert.equal(deploying.canPublish,false);
 });

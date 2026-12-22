@@ -1,9 +1,9 @@
 .editor-shell {
   position: relative;
-  --editor-ink: #233e36;
-  --editor-border: #dce3df;
-  --editor-muted: #52665e;
-  --editor-accent: #b48954;
+  --editor-ink: var(--ink, #350d44);
+  --editor-border: var(--border, #e0d7e4);
+  --editor-muted: var(--muted, #695d70);
+  --editor-accent: var(--focus, #845a9d);
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--editor-border);
@@ -29,7 +29,7 @@
   gap: 0.5rem;
   padding: 0.5rem;
   border-bottom: 1px solid var(--editor-border);
-  background: #f7f9f8;
+  background: var(--paper, #f8f5f9);
 }
 
 .editor-tools + .editor-tools {
@@ -62,18 +62,22 @@
 
 .editor-button:not(:disabled):hover {
   border-color: var(--editor-accent);
-  background: #faf6f0;
+  background: #f3ebf6;
 }
 
-.editor-button[aria-pressed='true'] {
+.editor-button[aria-pressed='true'],
+.editor-button[aria-pressed='true']:not(:disabled):hover {
   border-color: var(--editor-ink);
   background: var(--editor-ink);
   color: #fff;
 }
 
 .editor-button:disabled {
-  opacity: 0.4;
-  cursor: default;
+  background: #eeebef;
+  border-color: #d9d3dc;
+  color: #746d78;
+  opacity: 1;
+  cursor: not-allowed;
 }
 
 .editor-toggle {
@@ -91,7 +95,7 @@
   padding: 1rem;
   border: 0;
   background: #fff;
-  color: var(--editor-ink);
+  color: #27212b;
   overflow-wrap: anywhere;
 }
 
@@ -114,7 +118,7 @@
 .picture-frame {
   position: absolute;
   z-index: 3;
-  outline: 2px solid #19745d;
+  outline: 2px solid var(--editor-accent);
   pointer-events: none;
 }
 .picture-fields {
@@ -125,10 +129,10 @@
   align-items: center;
   padding: 5px 7px;
   border-radius: 8px;
-  background: #233e36;
+  background: var(--editor-ink);
   color: white;
   font-size: 12px;
-  box-shadow: 0 3px 12px #112e2626;
+  box-shadow: 0 3px 12px #270a3633;
   white-space: nowrap;
   pointer-events: auto;
 }
@@ -136,13 +140,13 @@
   width: 58px;
   padding: 4px;
   background: white;
-  color: #233e36;
+  color: var(--editor-ink);
   border: none;
   border-radius: 4px;
 }
 .picture-fields button {display: grid; place-items: center; padding: 5px; border-radius: 4px;}
 .picture-fields button:hover {background: #ffffff33;}
-.picture-fields [aria-pressed=true] {background: #d7b688; color: #233e36;}
+.picture-fields [aria-pressed=true] {background: var(--accent, #d7b688); color: var(--editor-ink);}
 .picture-fields [aria-pressed=false] svg path {transform: translate(3px,-2px);}
 .picture-grip {
   position: absolute;
@@ -150,7 +154,7 @@
   right: -7px;
   width: 15px;
   height: 15px;
-  background: #19745d;
+  background: var(--editor-accent);
   border: 2px solid white;
   border-radius: 3px;
   cursor: nwse-resize;
@@ -159,7 +163,7 @@
 }
 .picture-ghost, .picture-marker {position:fixed; z-index:10; pointer-events:none;}
 .picture-ghost {top:0;left:0;max-width:115px;max-height:90px;opacity:.75;border-radius:4px;}
-.picture-marker {width:3px;background:#19745d;box-shadow:0 0 0 1px white;}
+.picture-marker {width:3px;background:var(--focus, #845a9d);box-shadow:0 0 0 1px white;}
 
 .editor-visual a {
   text-decoration: underline;
