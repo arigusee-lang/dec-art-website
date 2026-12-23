@@ -1,0 +1,69 @@
+{
+  "type": "ad",
+  "images": [
+    {
+      "href": "../../img/gallery/big/1653147616.jpg",
+      "title": "Штори",
+      "src": "../../img/gallery/small/1653147616.jpg",
+      "alt": "Штори"
+    },
+    {
+      "href": "../../img/gallery/big/1478080592.jpg",
+      "title": "Штори, інтер'єрний текстиль",
+      "src": "../../img/gallery/small/1478080592.jpg",
+      "alt": "Штори, інтер'єрний текстиль",
+      "wrap": "style"
+    },
+    {
+      "href": "../../img/gallery/big/1653147888.jpg",
+      "title": "",
+      "src": "../../img/gallery/small/1653147888.jpg",
+      "alt": ""
+    },
+    {
+      "href": "../../img/gallery/big/1653147670.jpg",
+      "title": "",
+      "src": "../../img/gallery/small/1653147670.jpg",
+      "alt": ""
+    },
+    {
+      "href": "../../img/gallery/big/1384099639.jpg",
+      "title": "Японські штори",
+      "src": "../../img/gallery/small/1384099639.jpg",
+      "alt": "Японські штори"
+    },
+    {
+      "href": "../../img/gallery/big/1405117345.jpg",
+      "title": "Портьєри з бархату",
+      "src": "../../img/gallery/small/1405117345.jpg",
+      "alt": "Портьєри з бархату",
+      "wrap": "style"
+    },
+    {
+      "href": "../../img/gallery/big/1405117218.jpg",
+      "title": "Австрійські штори на арочних вікнах",
+      "src": "../../img/gallery/small/1405117218.jpg",
+      "alt": "Австрійські штори на арочних вікнах",
+      "wrap": "style"
+    },
+    {
+      "href": "../../img/gallery/big/1405117244.jpg",
+      "title": "Римські штори",
+      "src": "../../img/gallery/small/1405117244.jpg",
+      "alt": "Римські штори"
+    },
+    {
+      "href": "../../img/gallery/big/1384099566.jpg",
+      "title": "Французські штори з портьєрами та ламбрекеном",
+      "src": "../../img/gallery/small/1384099566.jpg",
+      "alt": "Французські штори з портьєрами та ламбрекеном",
+      "wrap": "title"
+    },
+    {
+      "href": "../../img/gallery/big/1384099852.jpg",
+      "title": "",
+      "src": "../../img/gallery/small/1384099852.jpg",
+      "alt": ""
+    }
+  ]
+}

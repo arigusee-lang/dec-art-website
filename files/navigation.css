@@ -1,0 +1,149 @@
+/* Registered once by the shared stylesheet, not by each SPA page. */
+@font-face {
+    font-family: Monotype Corsiva;
+    src: url("textures/monotype.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: monotype1;
+    src: url("textures/monotype.ttf") format("truetype");
+}
+
+#myslidemenu {
+    --rule: 55px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    height: 84px;
+    background: linear-gradient(#39004e, #340547 30px, #2a073b var(--rule), transparent var(--rule));
+}
+
+/* The rule and its illuminated section share a single baseline. */
+#myslidemenu::before,
+#myslidemenu a::before {
+    content: "";
+    position: absolute;
+    inset: var(--rule) 0 auto;
+    height: 1px;
+    background: #82429e;
+    box-shadow: 0 0 5px #9e3ed47a;
+    pointer-events: none;
+}
+
+#myslidemenu a {
+    position: relative;
+    margin: 0;
+    padding: 0 42px;
+    height: var(--rule);
+    color: #fff;
+    font: 29px/var(--rule) monotype1, "Monotype Corsiva", Georgia, serif;
+    text-decoration: none;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px #1c002b;
+}
+
+#myslidemenu a::before {
+    background: linear-gradient(90deg, transparent, #ce88ff 18%, #f5daff 50%, #ce88ff 82%, transparent);
+    box-shadow: none;
+    filter: drop-shadow(0 0 3px #d779ff) drop-shadow(0 0 7px #c34aff);
+    opacity: 0;
+}
+
+#myslidemenu a:is([aria-current], :hover, :focus-visible) {
+    text-shadow: 0 0 4px #d885ff, 0 0 12px #bc44ff;
+    background: radial-gradient(ellipse 50% 100% at bottom, #9734c04d, transparent);
+}
+
+#myslidemenu a:is([aria-current], :hover, :focus-visible)::before {
+    opacity: 1;
+}
+
+#myslidemenu a svg {
+    display: none;
+    position: absolute;
+    top: calc(var(--rule) - 12px);
+    filter: drop-shadow(0 1px 1px #250336) drop-shadow(0 0 4px #a33ceb);
+    pointer-events: none;
+}
+
+#myslidemenu a svg:first-child { left: 12px; }
+#myslidemenu a svg:last-child { right: 12px; }
+
+#myslidemenu a:is([aria-current], :hover, :focus-visible) svg {
+    display: block;
+}
+
+#myslidemenu a:focus-visible {
+    outline: 1px solid #efcdff;
+    outline-offset: -4px;
+}
+
+/* Blend the legacy footer artwork into the continuous page texture. */
+#hFooter {
+    position: relative;
+    isolation: isolate;
+}
+
+#hFooter::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: min(100%, 2560px);
+    margin-inline: auto;
+    z-index: -1;
+    pointer-events: none;
+    /* The original artwork darkens at rows 89–90. Match both edge pixels. */
+    background:
+        linear-gradient(to bottom, transparent, rgb(0 0 0 / 20%) 88px,
+            rgb(0 0 0 / 14%) 89px, transparent 90px),
+        url("textures/footer.png") no-repeat center top;
+    mask-image: linear-gradient(to bottom, transparent, black 38px),
+        linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
+    mask-composite: intersect;
+    /* The horizontal fade is only needed when the artwork itself ends onscreen. */
+}
+
+@media (max-width: 2480px) {
+    #hFooter::before {
+        mask-image: linear-gradient(to bottom, transparent, black 38px);
+    }
+}
+
+.contact-map {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    height: 450px;
+    margin-top: 10px;
+}
+
+.contact-map-zoom {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 5px #0005;
+    overflow: hidden;
+}
+
+.contact-map-zoom button {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: white;
+    color: #333;
+    font: 24px/1 Arial, sans-serif;
+    cursor: pointer;
+}
+
+.contact-map-zoom button + button { border-top: 1px solid #ddd; }
+.contact-map-zoom button:hover:not(:disabled) { background: #eee; }
+.contact-map-zoom button:focus-visible { outline: 2px solid #350d44; outline-offset: -3px; }
+.contact-map-zoom button:disabled { color: #aaa; cursor: default; }

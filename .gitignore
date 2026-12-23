@@ -1,10 +1,14 @@
-# Firebase
-.firebase/
-firebase-debug.log
-firebase-debug.*.log
+# Local CMS / Cloudflare
+.cms.local.json
+.wrangler/
+.dev.vars*
+.env*
+pages-dist/
 
 # Node modules
 node_modules/
+dist/
+/files/WowSlider/Images - new/
 
 # OS files
 .DS_Store

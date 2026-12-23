@@ -6,16 +6,27 @@
 }
 #sliderFrame 
 {
-    width:700px;
-    margin:0 auto; /*center-aligned*/
+    --slide-width: 871px;
+    --slide-height: 308px;
+    width: max-content;
+    margin: 0 auto;
+    padding-bottom: 23px;
+}
+
+#sliderFrame > .slider-border {
+    border: 2px solid rgb(58, 0, 80);
 }
 
 #slider, #slider .sliderInner {
-    width:990px;
-height:350px;/* 
-Must be the same size as the slider images */
+    width: var(--slide-width);
+    height: var(--slide-height);
     border-radius:3px;
 
+}
+
+/* Menucool sets inline background shorthands on the slide and transition slices. */
+#slider .bgLayer, #slider .sliderInner > div {
+    background-size: var(--slide-width) var(--slide-height) !important;
 }
 
 #slider {
@@ -62,7 +73,7 @@ Must be the same size as the slider images */
 
 /* ------ built-in navigation bullets wrapper ------*/
 #slider .navBulletsWrapper  {
-    top:360px;
+    top: calc(var(--slide-height) + 9px);
     text-align:center;
     background:none;
     position:relative;
@@ -101,4 +112,10 @@ Must be the same size as the slider images */
 
 #slider>a, #slider video, #slider audio {display:none;}
 #slider div {-webkit-transform: translate3d(0,0,0);transform: translate3d(0,0,0);}
+
+/* Render adjacent transition tiles on the same surface to avoid subpixel seams. */
+#slider .sliderInner > div {
+    -webkit-transform: none;
+    transform: none;
+}
 

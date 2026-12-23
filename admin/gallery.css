@@ -1,0 +1,249 @@
+.gallery-editor {
+  --gallery-ink: var(--ink, #350d44);
+  --gallery-accent: var(--focus, #845a9d);
+  --gallery-border: var(--border, #e0d7e4);
+  --gallery-muted: var(--muted, #695d70);
+  color: var(--gallery-ink);
+  font: 400 0.875rem/1.45 system-ui, sans-serif;
+}
+
+.gallery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.gallery-status {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--gallery-muted);
+}
+
+.gallery-status-error {
+  color: #a13332;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.875rem;
+}
+
+.gallery-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--gallery-border);
+  border-radius: 10px;
+  background: #fff;
+  text-align: center;
+  color: var(--gallery-muted);
+}
+
+.gallery-card {
+  position: relative;
+  min-width: 0;
+  padding: 0.625rem;
+  border: 1px solid var(--gallery-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gallery-card[data-drop] {
+  border-color: var(--gallery-accent);
+}
+
+.gallery-card[data-drop]::after {
+  position: absolute;
+  inset-block: 0.5rem;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--gallery-accent);
+  content: '';
+  pointer-events: none;
+}
+
+.gallery-card[data-drop='before']::after {
+  inset-inline-start: -0.5rem;
+}
+
+.gallery-card[data-drop='after']::after {
+  inset-inline-end: -0.5rem;
+}
+
+.gallery-dragging {
+  opacity: 0.5;
+}
+
+.gallery-preview-button {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+
+.gallery-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: var(--paper, #f8f5f9);
+  object-fit: cover;
+}
+
+dialog.gallery-lightbox {
+  width: fit-content;
+  height: auto;
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gallery-lightbox::backdrop {
+  background: rgb(20 12 24 / 85%);
+}
+
+.gallery-lightbox .gallery-close {
+  display: flex;
+  margin: 0 0 0.5rem auto;
+  padding: 0.25rem;
+  color: var(--gallery-ink);
+  background: #fff;
+  border-color: var(--gallery-border);
+}
+
+.gallery-full-image {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: calc(94vh - 3.5rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.gallery-action,
+.gallery-handle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  color: inherit;
+}
+
+.gallery-action {
+  padding: 0.25rem;
+  border: 1px solid var(--gallery-border);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.gallery-handle {
+  cursor: grab;
+}
+
+.gallery-handle:active {
+  cursor: grabbing;
+}
+
+.gallery-action svg,
+.gallery-handle svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gallery-handle svg {
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.gallery-action:not(:disabled):hover {
+  border-color: var(--gallery-accent);
+  background: #f3ebf6;
+}
+
+.gallery-action:disabled {
+  background: #eeebef;
+  border-color: #d9d3dc;
+  color: #746d78;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.gallery-add {
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border-color: var(--gallery-ink);
+  border-radius: 10px;
+  background: var(--gallery-ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+.gallery-add:not(:disabled):hover {
+  background: #542366;
+}
+
+.gallery-remove {
+  margin-inline-start: auto;
+}
+
+.gallery-remove:not(:disabled):hover {
+  color: var(--danger, #a33620);
+}
+
+.gallery-fields {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.gallery-field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.gallery-text {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--gallery-border);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: 400 0.875rem/1.4 system-ui, sans-serif;
+}
+
+.gallery-action:focus-visible,
+.gallery-text:focus-visible,
+.gallery-card:focus-visible {
+  outline: 2px solid var(--gallery-accent);
+  outline-offset: 2px;
+}
