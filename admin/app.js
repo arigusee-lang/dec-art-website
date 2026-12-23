@@ -9,13 +9,14 @@ const primary = ['glavnaya', 'nashi_uslugi', 'fotogalereya', 'send'];
 let pages = [], mode = 'pages', slug, current, editor, images;
 let dirty = false, busy = false, uploads = 0, tab = 'text', cloud = false;
 let drafts = [], deploying = false, canPublish = false, baseline;
-let publishError = '';
+let publishError = '', conflicts = [];
 
 async function refreshPublication() {
   canPublish = false;
   const config = await request('config');
   cloud = config.cloud === true;
   drafts = config.drafts || [];
+  conflicts = config.conflicts || [];
   deploying = !!config.deploying;
   canPublish = !!config.canPublish;
   publishError = config.publishError || '';
@@ -45,6 +46,9 @@ function controls() {
     : '';
   el('discard').hidden = !dirty;
   el('discard').disabled = locked;
+  if (cloud && conflicts.length && !deploying) el('publish-note').textContent = 'Конфлікт чернеток: ' + conflicts.map(s => pages.find(p => p.slug === s)?.name || (s === 'settings' ? 'Налаштування' : s)).join(', ');
+  el('draft-conflict').hidden = !current?.conflict;
+  el('keep-draft').disabled = el('drop-draft').disabled = locked;
   el('body').inert = el('gallery').inert = busy;
 }
 function changed() {
@@ -245,6 +249,26 @@ el('publish').onclick = async () => {
   finally { busy = false; controls(); }
 };
 el('discard').onclick = () => openPage(slug,mode,true);
+async function resolveDraft(choice) {
+  if (busy || uploads || !current?.conflict) return;
+  const prompt = choice === 'keep'
+    ? 'Залишити поточний вміст чернетки замість новішої версії з GitHub? Зміни буде збережено як чернетку, без публікації.'
+    : 'Видалити чернетку та відкрити опубліковану версію? Незбережені зміни також буде втрачено.';
+  if (!confirm(prompt)) return;
+  busy = true;
+  controls();
+  let resolved = false;
+  try {
+    const data = await request('resolve/' + slug, {...(choice === 'keep' ? draftData() : {}), choice, revision:current.revision, baseRevision:current.baseRevision});
+    if (data.gallery) pages.find(p => p.slug === slug).count = data.gallery.images.length;
+    dirty = false;
+    resolved = true;
+  } catch (e) { status(e.message,true); }
+  finally {busy = false;controls();}
+  if (resolved) await openPage(slug,mode,true);
+}
+el('keep-draft').onclick = () => resolveDraft('keep');
+el('drop-draft').onclick = () => resolveDraft('discard');
 el('preview').onclick = () => submit(false);
 el('close').onclick = () => el('modal').close();
 el('modal').onclose = () => document.querySelector('iframe').removeAttribute('srcdoc');
@@ -273,5 +297,6 @@ try {
   pages = pages.filter(p => p.slug !== 'menyu').sort((a,b) =>
     (primary.includes(a.slug) ? primary.indexOf(a.slug) : 5) - (primary.includes(b.slug) ? primary.indexOf(b.slug) : 5) ||
     a.name.localeCompare(b.name, 'uk'));
+  navigation();
   await openPage('glavnaya','pages');
 } catch (e) {status(e.message,true);}

@@ -3,7 +3,7 @@ export function actionState({locked, current, dirty, drafts, slug, deploying, ca
   const pending = drafts.includes(slug);
   return {
     preview: !!current && !locked && (dirty || pending),
-    save: !!current && !locked && dirty && !deploying,
+    save: !!current && !locked && dirty && !deploying && !current.conflict,
     publish: !!current && !locked && !dirty && !deploying && canPublish && drafts.length > 0
   };
 }

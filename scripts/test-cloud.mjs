@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 
 const bundle = readFileSync('pages-dist/_worker.js');
 const {default:worker} = await import('data:text/javascript;base64,'+bundle.toString('base64'));
@@ -17,7 +18,8 @@ const env = {CMS_PASSWORD, GITHUB_TOKEN:'test',DRAFTS:{
     const value=this.map.get(key)??null;
     return type==='json'?JSON.parse(value):value;
   },
-  async put(k,v){this.map.set(k,v);}
+  async put(k,v){this.map.set(k,v);},
+  async delete(k){this.map.delete(k);}
 }};
 function call(path,data,extra={}) {
   const request = new Request(origin+path,{
@@ -48,6 +50,21 @@ test('action buttons follow actual edit and draft states',()=>{
   assert.deepEqual(actionState({...clean,drafts:['settings']}),{preview:false,save:false,publish:true});
   assert.deepEqual(actionState({...clean,drafts:['glavnaya'],deploying:true}),{preview:true,save:false,publish:false});
   assert.deepEqual(actionState({...clean,drafts:['glavnaya'],locked:true}),{preview:false,save:false,publish:false});
+  assert.equal(actionState({...clean,current:{conflict:true},dirty:true}).save,false);
+});
+test('SPA registers navigation for both local HTML and Cloudflare canonical URLs',()=>{
+  const script=readFileSync('js/site-navigation.js','utf8');
+  for(const pathname of ['/menus/view/glavnaya.html','/menus/view/glavnaya','/unrelated']) {
+    const listeners=new Map();
+    const location=new URL(origin+pathname);
+    const window={addEventListener:(name,fn)=>listeners.set(name,fn)};
+    window.top=window;
+    const document={currentScript:{dataset:{routes:'/menus/view/glavnaya.html /menus/view/fotogalereya.html'}},
+      querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(name,fn)=>listeners.set(name,fn)};
+    runInNewContext(script,{window,document,location,history:{pushState(){},replaceState(){}},URL,scrollX:0,scrollY:0});
+    assert.equal(listeners.has('click'),pathname!=='/unrelated');
+    assert.equal(listeners.has('popstate'),pathname!=='/unrelated');
+  }
 });
 test('image alignment preserves dimensions, borders and a surrounding link',()=>{
   const picture={style:{width:'308px',border:'2px solid black',float:'right'},width:308,height:221,removeAttribute(name){assert.equal(name,'align')}};
@@ -71,6 +88,29 @@ test('unchanged stored draft does not enable publication',async()=>{
   const page=await api('read/glavnaya');
   await api('save/glavnaya',{...page,images:page.gallery?.images});
   assert.deepEqual((await api('config')).drafts,[]);
+});
+test('outdated drafts remain readable and require explicit conflict resolution',async()=>{
+  const page=await api('read/glavnaya');
+  const edited={...page,text:page.text+'<p>Conflict test</p>',images:page.gallery?.images};
+  const saved=await api('save/glavnaya',edited);
+  const key='draft:glavnaya';
+  const stored=JSON.parse(env.DRAFTS.map.get(key));
+  env.DRAFTS.map.set(key,JSON.stringify({...stored,base:'outdated'}));
+  const conflicted=await api('read/glavnaya');
+  assert.equal(conflicted.conflict,true);
+  assert.equal(conflicted.revision,saved.revision);
+  assert.equal((await api('read/send')).conflict,false);
+  assert.equal((await call('/admin/api/save/glavnaya',{...conflicted,images:conflicted.gallery?.images})).status,409);
+  assert.equal((await call('/admin/api/publish',{target:'cloudflare'})).status,409);
+  const keep={...conflicted,images:conflicted.gallery?.images,choice:'keep'};
+  assert.equal((await call('/admin/api/resolve/glavnaya',{...keep,baseRevision:'stale'})).status,409);
+  await api('resolve/glavnaya',keep);
+  assert.equal((await api('read/glavnaya')).conflict,false);
+  assert.equal(JSON.parse(env.DRAFTS.map.get(key)).base,page.revision);
+  env.DRAFTS.map.set(key,JSON.stringify({...stored,base:'outdated'}));
+  await api('resolve/glavnaya',{choice:'discard',revision:saved.revision,baseRevision:page.revision});
+  assert.equal((await api('read/glavnaya')).revision,page.revision);
+  assert.equal(env.DRAFTS.map.has(key),false);
 });
 test('all cloud previews match the local build',async()=>{
   for(const {slug,path} of await api('pages')){

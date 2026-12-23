@@ -2,8 +2,12 @@
 (() => {
     'use strict';
     const config = document.currentScript;
-    const routes = new Set(config.dataset.routes.split(' '));
-    if (window !== window.top || !routes.has(location.pathname) || !history.pushState) return;
+    // Cloudflare Pages serves .html files at extensionless canonical URLs.
+    const routePath = pathname => pathname.replace(/\.html$/, '');
+    const routes = new Set(config.dataset.routes.split(' ').map(routePath));
+    const supported = pathname => routes.has(routePath(pathname));
+    const samePage = (a, b) => routePath(a.pathname) === routePath(b.pathname) && a.search === b.search;
+    if (window !== window.top || !supported(location.pathname) || !history.pushState) return;
 
     const $ = window.jQuery;
     const find = (selector, root = document) => root.querySelector(selector);
@@ -205,8 +209,7 @@
 
     async function navigate(url, fromHistory = false, restored) {
         pending?.abort();
-        if (url.pathname === displayed.pathname && url.search === displayed.search &&
-            (fromHistory || location.pathname === displayed.pathname && location.search === displayed.search)) {
+        if (samePage(url, displayed) && (fromHistory || samePage(location, displayed))) {
             displayed = url;
             scrollToPage(url, restored);
             rememberPosition();
@@ -221,7 +224,10 @@
             const type = galleryType(doc);
             await loadGallery(type);
             if (controller.signal.aborted) return;
-            updatePage(doc, url, type, fromHistory, restored);
+            const canonical = new URL(response.url || url.href);
+            canonical.hash = url.hash;
+            if (canonical.origin !== location.origin || !supported(canonical.pathname)) throw new Error('Unsupported redirect');
+            updatePage(doc, canonical, type, fromHistory, restored);
         } catch (error) {
             if (!controller.signal.aborted) {
                 // Native navigation is the recovery path if a request or layout fails.
@@ -241,7 +247,7 @@
     history.replaceState({decArtKey: key}, '', location.href);
     rememberPosition();
     window.addEventListener('scroll', () => {
-        if (!pending || location.pathname === displayed.pathname && location.search === displayed.search) rememberPosition();
+        if (!pending || samePage(location, displayed)) rememberPosition();
     }, {passive: true});
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -260,15 +266,15 @@
         const anchor = event.target.closest?.('a[href]') || event.target.closest?.('.accordion h3, .topmenu li')?.querySelector('a[href]');
         if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
         const url = new URL(anchor.href, displayed);
-        if (url.origin !== location.origin || !routes.has(url.pathname)) return;
-        if (url.pathname === displayed.pathname && !anchor.closest('#myslidemenu') && !pending) return;
+        if (url.origin !== location.origin || !supported(url.pathname)) return;
+        if (samePage(url, displayed) && !anchor.closest('#myslidemenu') && !pending) return;
         event.preventDefault();
         event.stopPropagation();
         navigate(url);
     }, true);
     window.addEventListener('popstate', event => {
         const url = new URL(location.href);
-        if (!routes.has(url.pathname)) { location.reload(); return; }
+        if (!supported(url.pathname)) { location.reload(); return; }
         key = event.state?.decArtKey || Date.now() + '-' + sequence++;
         navigate(url, true, positions.get(key));
     });

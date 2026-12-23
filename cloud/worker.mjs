@@ -84,7 +84,7 @@ async function api(request,env,url) {
   if (get && route === 'config') {
     const pending = unpublished(await store.get(keys,'json'));
     const drafts = pending.map(([key]) => key.slice(6));
-    const conflict = pending.some(([key,draft]) => draft.base !== content(key.slice(6)).revision);
+    const conflicts = pending.filter(([key,draft]) => draft.base !== content(key.slice(6)).revision).map(([key]) => key.slice(6));
     // A previous publication or another commit may still be deploying.
     let deploying = false, publishError = '';
     if (drafts.length && env.GITHUB_TOKEN) {
@@ -95,7 +95,7 @@ async function api(request,env,url) {
         publishError = 'Не вдалося перевірити GitHub. Оновіть сторінку, щоб повторити спробу.';
       }
     }
-    return json({cloud:true,drafts,deploying,publishError,canPublish:!!env.GITHUB_TOKEN && !conflict && !deploying && !publishError});
+    return json({cloud:true,drafts,conflicts,deploying,publishError,canPublish:!!env.GITHUB_TOKEN && !conflicts.length && !deploying && !publishError});
   }
   if (get && route === 'pages') {
     const drafts = await store.get(keys,'json');
@@ -105,7 +105,7 @@ async function api(request,env,url) {
   if (!get && route === 'publish' && data?.target === 'cloudflare') {
     return publish(env,await store.get(keys,'json'));
   }
-  const match = route.match(/^(read|save|preview)\/([a-z0-9_]+)$/);
+  const match = route.match(/^(read|save|preview|resolve)\/([a-z0-9_]+)$/);
   if (!match || get !== (match[1] === 'read')) return error('Невірний запит.',403);
   const [,action,slug] = match;
   if (!find(slug) && slug !== 'settings') return error('Сторінку не знайдено.',404);
@@ -113,12 +113,23 @@ async function api(request,env,url) {
   const draft = await store.get(key,'json');
   const base = content(slug);
   const current = draft ? content(slug,draft.files) : base;
-  if (draft && draft.base !== base.revision && current.revision !== base.revision) {
+  const conflict = !!draft && draft.base !== base.revision && current.revision !== base.revision;
+  if (get) return json({...current, conflict, baseRevision:base.revision});
+  if (action === 'resolve') {
+    if (!conflict || data.revision !== current.revision || data.baseRevision !== base.revision) {
+      return error('Версія змінилася. Оновіть сторінку.',409);
+    }
+    if (data.choice === 'discard') {
+      await store.delete(key);
+      return json(base);
+    }
+    if (data.choice !== 'keep') return error('Невідома дія.');
+  } else if (conflict && action === 'save') {
     return error('Конфлікт із версією у GitHub. Чернетку збережено.',409);
   }
-  if (get) return json(current);
   const settings = getSettings((await store.get('draft:settings','json'))?.files);
-  const {files,html,target} = prepare(slug,data,current,p=>isAsset(p)||staged.test(p),settings);
+  const resolving = action === 'resolve';
+  const {files,html,target} = prepare(slug,resolving ? {...data,revision:base.revision} : data,resolving ? base : current,p=>isAsset(p)||staged.test(p),settings);
   if (action === 'preview') return json({html,path:target.path});
   const saved = Object.fromEntries(files);
   await store.put(key,JSON.stringify({base:base.revision,files:saved}),expiry);
