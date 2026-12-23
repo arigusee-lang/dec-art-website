@@ -95,7 +95,7 @@ test('slider effect is validated, saved as a draft and applied to other previews
   assert.ok((await api('preview/avstriyskie',{...page,images:page.gallery?.images})).html.includes('data-pause="4500"'));
   env.DRAFTS.map.delete('draft:settings');
 });
-test('stages JPEGs privately and publishes one revision to cms-test',async t=>{
+test('stages JPEGs privately and publishes one revision to master',async t=>{
   const page=await api('read/glavnaya');
   const jpg=Buffer.from('ffd8'+'00'.repeat(20)+'ffd9','hex').toString('base64');
   const image=await api('upload',{big:jpg,small:jpg});
@@ -110,14 +110,14 @@ test('stages JPEGs privately and publishes one revision to cms-test',async t=>{
   let published=false, networkError=false;
   t.mock.method(globalThis,'fetch',async(url,{method,body})=>{
     if(networkError) throw new TypeError('Network unavailable');
-    if(url.endsWith('/git/ref/heads/cms-test')) return Response.json({object:{sha:published?'b'.repeat(40):sha}});
+    if(url.endsWith('/git/ref/heads/master')) return Response.json({object:{sha:published?'b'.repeat(40):sha}});
     if(url.endsWith('/git/commits/'+sha)) return Response.json({tree:{sha}});
     if(url.endsWith('/git/trees')) {
       const paths=JSON.parse(body).tree.map(x=>x.path);
       assert.ok(paths.includes(path.slice(1)) && paths.includes('content/pages/glavnaya.html'));
     }
     if(method==='PATCH'){
-      assert.ok(url.endsWith('/git/refs/heads/cms-test'));
+      assert.ok(url.endsWith('/git/refs/heads/master'));
       published=true;
     }
     return Response.json({sha:'b'.repeat(40)});

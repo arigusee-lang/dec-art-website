@@ -1,7 +1,7 @@
 name: DecArt
 on:
   push:
-    branches: [cms-test]
+    branches: [master]
 permissions:
   contents: read
 concurrency:
@@ -28,4 +28,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: b47e888e7fecf5a835ab02953ff923b0
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Set DECART_PAGES_TOKEN to enable Pages deployment"; exit 1; }
-          npx --no-install wrangler pages deploy pages-dist --project-name decart --branch cms-test --commit-hash "$GITHUB_SHA"
+          project_url="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/decart"
+          production_branch=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$project_url" | jq -er '.result.production_branch')
+          if [ "$production_branch" != master ]; then
+            curl -fsS -X PATCH -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' --data '{"production_branch":"master"}' "$project_url" | jq -e '.success == true and .result.production_branch == "master"' > /dev/null
+          fi
+          npx --no-install wrangler pages deploy pages-dist --project-name decart --branch master --commit-hash "$GITHUB_SHA"

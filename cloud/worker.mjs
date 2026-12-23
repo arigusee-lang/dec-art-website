@@ -5,7 +5,7 @@ import { routes } from '../scripts/site.mjs';
 import { names, find, getSettings, getPage, prepare, decode } from '../scripts/model.mjs';
 import { github } from './github.mjs';
 
-const branch = 'cms-test';
+const branch = 'master';
 const headers = {'Cache-Control':'private, no-store', 'X-Frame-Options':'DENY', 'X-Content-Type-Options':'nosniff'};
 const json = (value,status=200) => Response.json(value,{status,headers});
 const error = (text,status=400) => json({error:text},status);
